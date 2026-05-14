@@ -62,5 +62,6 @@ web: https://fluidnumerics.com, email: support@fluidnumerics.com
    pre-processing_parameters.rst
    efficient_output.rst
    parameters.rst
+   probes.rst
    publications.rst
    feedback_updates.rst

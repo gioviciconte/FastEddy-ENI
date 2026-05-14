@@ -26,6 +26,8 @@
 #include <mem_utils.h>
 #include <hydro_core.h>
 #include <time_integration.h>
+#include <io.h>
+#include <point_probes.h>
 #include <fecuda_Device_cu.h>
 #include <cuda_gridDevice_cu.h>
 #include <cuda_hydroCoreDevice_cu.h>
@@ -174,7 +176,6 @@ extern "C" int cuda_timeIntDeviceCommence(int it){
      } //end if(timeMethod == 0){...
      simTime_it = simTime_it + 1;   //Increment the master simulation time step
      simTime = simTime_it * dt;   /*Increment the master simulation time*/
-     simTimeBatch[itBatch] = simTime;   /*Store the master simulation time*/
    }//end for itBatch...
    gpuErrchk( cudaDeviceSynchronize() );
 
