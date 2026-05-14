@@ -27,6 +27,7 @@
 #include <fempi.h>
 #include <mem_utils.h>
 #include <io.h>
+#include <point_probes.h>
 #include <fecuda.h>
 #include <grid.h>
 #include <cuda_grid.h>
@@ -94,6 +95,8 @@ int main(int argc, char **argv){
     errorCode = mem_utilsGetParams();
     /*Obtain the  the IO module parameters*/
     errorCode = ioGetParams();
+    /* Obtain the POINT_PROBES module parameters */
+    errorCode = pointProbesGetParams();
     /* Obtain the CUDA_AALES module parameters */
     errorCode = fecuda_GetParams();
     /* Obtain the GRID module parameters */
@@ -248,6 +251,10 @@ int main(int argc, char **argv){
   /*Allow for GRID Module Secondary Preparations*/
   errorCode = gridSecondaryPreparations();
 
+  /*Initialize the POINT_PROBES module (requires grid coordinates)*/
+  errorCode = pointProbesInit();
+  MPI_Barrier(MPI_COMM_WORLD);
+
 #ifdef DEBUG_INITIALIZATION 
   printf("mpi_rank_world--%d/%d Setting hydro_core Base State!\n",mpi_rank_world,mpi_size_world);
   fflush(stdout);
@@ -296,6 +303,9 @@ int main(int argc, char **argv){
 #endif
   /*TIME_INTEGRATION/CUDA preparations*/
   errorCode = cuda_timeIntInit();
+
+  /*POINT_PROBES/CUDA preparations (requires cuda_hydroCoreInit to have set device field pointers)*/
+  errorCode = cuda_pointProbesInit();
 
 #endif /* ifndef NOTCUDA: THIS SECTION PREPARED FOR CUDA FASTEDDY SIMULATION */
    
@@ -406,6 +416,11 @@ int main(int argc, char **argv){
 #endif
        }
 #endif
+       /* Dump probe time-series buffer (samples accumulated since last dump) */
+       if (probeSelector > 0 && probeSampleCount > 0) {
+         pointProbesDump(probeSampleCount);
+         probeSampleCount = 0;
+       }
        mpi_t4 = MPI_Wtime();    //Mark the walltime to measure IO duration
        if(mpi_rank_world == 0){
          printf("Dumped state at timestep = %d...\n",it);
@@ -481,6 +496,10 @@ int main(int argc, char **argv){
 #endif
   }
 #endif
+  /* Final flush of any remaining probe samples */
+  if (probeSelector > 0 && probeSampleCount > 0) {
+    pointProbesDump(probeSampleCount);
+  }
   MPI_Barrier(MPI_COMM_WORLD); 
   mpi_t4 = MPI_Wtime();    //Mark the walltime to measure IO duration
   mpi_t2 = MPI_Wtime();    //Mark the walltime to measure final timestep summary and performance.
@@ -502,6 +521,10 @@ int main(int argc, char **argv){
   /*** ------------------------------------ Final cleanup by module ----------------------------------***/
   /*** ---------------------------------------------------------------------------------------------- ***/
   /*Cleanup local memory*/ 
+  /*Cleanup the POINT_PROBES/CUDA module*/
+  errorCode = cuda_pointProbesCleanup();
+  /*Cleanup the POINT_PROBES module*/
+  errorCode = pointProbesCleanup();
   /*Cleanup the TIME_INTEGRATION module*/
   errorCode = cuda_timeIntCleanup();
   /*Cleanup the TIME_INTEGRATION module*/

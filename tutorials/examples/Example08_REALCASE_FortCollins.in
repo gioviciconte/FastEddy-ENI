@@ -158,3 +158,19 @@ lsf_qv_lev1 = -0.0432 # large-scale forcing qv at height 1
 lsf_qv_lev2 = 0.0 # large-scale forcing qv at height 2
 lsf_qv_zlev1 = 300.0 # large-scale forcing qv height 1
 lsf_qv_zlev2 = 500.0 # large-scale forcing qv height 2
+#--POINT_PROBES
+# Point-probe time-series extraction.
+# Samples the listed variables at the nearest grid cell to each probe
+# location every timestep and dumps at frqOutput cadence.
+# Coordinate system: model-domain metres matching xPos/yPos/zPos.
+#probeSelector = 1       # 0=off, 1=on
+#probeNPoints  = 2       # number of probe locations
+#probeFile     = ./probes/FortCollins_probes.csv  # CSV: probe_id,x,y,z
+#probeVars     = u,v,w,theta,qv  # comma-separated variable names to sample
+# Alternatively, specify coordinates inline (no probeFile):
+#probeX_0 = 3360.0
+#probeY_0 = 3375.0
+#probeZ_0 = 50.0
+#probeX_1 = 3400.0
+#probeY_1 = 3400.0
+#probeZ_1 = 200.0

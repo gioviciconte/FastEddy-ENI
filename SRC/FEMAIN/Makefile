@@ -36,7 +36,7 @@ DEBUG_CFLAGS = -g
 DEFINES = -DCUB_IGNORE_DEPRECATED_CPP_DIALECT -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT
 
 TEST_CFLAGS = -Wall -m64 ${DEFINES} ${INCLUDES} ${OTHER_INCLUDES}
-ARCH_CU_FLAGS = -arch=sm_70
+ARCH_CU_FLAGS = -arch=sm_90
 TEST_CU_CFLAGS = ${ARCH_CU_FLAGS} -m64 -std=c++11 ${DEFINES} ${INCLUDES} ${OTHER_INCLUDES}
 
 L_CPPFLAGS =
@@ -48,7 +48,21 @@ OTHER_INCLUDES = -I${NCAR_ROOT_MPI}/include
 TEST_LDFLAGS = -L.
 TEST_CU_LDFLAGS = -L.
 
-TEST_LIBS = -lm -lmpi -lstdc++ -lcurand -lcudart -lnetcdf
+ROOT_MPI=/hpcs/prod/opt/compilers/spack/1.1.1/none/opt/spack/linux-sapphirerapids/openmpi-5.0.9-f76ew54y6csfocrd4z7bceu7khrbmx2t
+NETCDF_C_ROOT=/scrt2/D/advmod/gviciconte/spack/opt/spack/linux-x86_64_v3/netcdf-c-4.9.3-fozp3eepnkimguiklwdy2mqphyzw6zpj
+CUDA_ROOT=          # adjust this if different
+
+OTHER_INCLUDES = -I${ROOT_MPI}/include
+OTHER_INCLUDES+= -I${NETCDF_C_ROOT}/include
+OTHER_INCLUDES+=-I/hpcs/prod/opt/compilers/spack/1.1.1/none/opt/spack/linux-sapphirerapids/cuda-12.9.1-23tnb4lqx24nnsa7vvtouq4zyxufvchj/include
+TEST_LDFLAGS = -L.
+TEST_CU_LDFLAGS = -L.
+ 
+TEST_LIBS = -lm -lmpi -lstdc++ -lcurand -lcudart -L${NETCDF_C_ROOT}/lib -lnetcdf
+TEST_LIBS += -L/hpcs/prod/opt/compilers/spack/1.1.1/none/opt/spack/linux-sapphirerapids/cuda-12.9.1-23tnb4lqx24nnsa7vvtouq4zyxufvchj/lib64
+
+
+
 TEST_CU_LIBS = -lm -lmpi -lcudart
 
 ################################################################################
@@ -86,6 +100,7 @@ TEST_HDRS = \
         ../FECUDA/fecuda.h \
         ../FECUDA/fecuda_Device_cu.h \
 	../IO/io.h \
+	../IO/point_probes.h \
 	../MEM_UTILS/mem_utils.h \
 	../FEMPI/fempi.h \
 	../PARAMETERS/parameters.h \
@@ -111,6 +126,8 @@ TEST_OBJS = ./FastEddy.o \
         ../FECUDA/fecuda_Device.o \
 	../IO/io.o \
 	../IO/ioVarsList.o \
+	../IO/point_probes.o \
+	../IO/point_probes_cuda.o \
 	../MEM_UTILS/mem_utils.o \
 	../FEMPI/fempi.o \
 	../PARAMETERS/parameters.o \

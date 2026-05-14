@@ -57,4 +57,5 @@ web: https://fluidnumerics.com, email: support@fluidnumerics.com
    build_run.rst
    Tutorials/index
    parameters.rst
+   probes.rst
    publications.rst

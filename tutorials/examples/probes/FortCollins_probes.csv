@@ -1,0 +1,9 @@
+# Example probe coordinate file for the Fort Collins real-case tutorial.
+# Coordinate system: model-domain metres (matching xPos / yPos / zPos arrays).
+# For this case the domain origin is at the south-west corner of the
+# WRF-to-FastEddy interpolation grid.
+#
+# Format: probe_id, x(m), y(m), z(m ASL)
+probe_id,x,y,z
+tower01,3360.0,3375.0,50.0
+tower02,3400.0,3400.0,200.0
