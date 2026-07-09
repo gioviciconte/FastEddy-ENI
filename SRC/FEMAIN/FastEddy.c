@@ -467,6 +467,11 @@ int main(int argc, char **argv){
 #endif
        }
 #endif
+       /* Dump probe time-series buffer (samples accumulated since last dump) */
+       if (probeSelector > 0 && probeSampleCount > 0) {
+         pointProbesDump(probeSampleCount);
+         probeSampleCount = 0;
+       }
        mpi_t4 = MPI_Wtime();    //Mark the walltime to measure IO duration
        if(mpi_rank_world == 0){
          printf("Dumped state at timestep = %d...\n",it);
@@ -583,6 +588,10 @@ int main(int argc, char **argv){
 #endif
   }
 #endif
+  /* Final flush of any remaining probe samples */
+  if (probeSelector > 0 && probeSampleCount > 0) {
+    pointProbesDump(probeSampleCount);
+  }
   MPI_Barrier(MPI_COMM_WORLD); 
   mpi_t4 = MPI_Wtime();    //Mark the walltime to measure IO duration
   mpi_t2 = MPI_Wtime();    //Mark the walltime to measure final timestep summary and performance.

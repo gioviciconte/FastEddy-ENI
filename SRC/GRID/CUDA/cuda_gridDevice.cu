@@ -118,6 +118,10 @@ extern "C" int cuda_gridDeviceSetup(){
    fecuda_DeviceMalloc(Nelems, &J33_d);
    fecuda_DeviceMalloc(Nelems, &D_Jac_d);
    fecuda_DeviceMalloc(Nelems, &invD_Jac_d);
+<<<<<<< ENI-v5
+=======
+   gpuErrchk( cudaPeekAtLastError() ); /*Check for errors in the cudaMalloc calls*/
+>>>>>>> main_v4.0
 
    /* cudaMemcpy the GRID arrays from Host to Device*/
    /* Coordinate Arrays */

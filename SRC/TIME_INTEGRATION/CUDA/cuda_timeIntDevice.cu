@@ -176,6 +176,18 @@ extern "C" int cuda_timeIntDeviceCommence(int it){
      } //end if(timeMethod == 0){...
      simTime_it = simTime_it + 1;   //Increment the master simulation time step
      simTime = simTime_it * dt;   /*Increment the master simulation time*/
+
+     /* ---- Point-probe GPU sampling (every sub-timestep) ---- */
+     if (probeSelector > 0) {
+       /* Record timestep metadata on host (all ranks have same simTime_it/simTime) */
+       if (probeSampleCount < probeNSamples) {
+         probeTimesteps_h[probeSampleCount] = simTime_it;
+         probeSimtimes_h[probeSampleCount]  = simTime;
+       }
+       cuda_pointProbesSample(probeSampleCount);
+       probeSampleCount++;
+     }
+
    }//end for itBatch...
    gpuErrchk( cudaDeviceSynchronize() );
 
