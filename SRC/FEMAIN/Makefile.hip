@@ -28,22 +28,28 @@ TARGETS = \
 ## Compiler and flags
 ################################################################################
 
-TEST_CC = mpicc
+TEST_CC = /hpc6/prod/opt/compilers/spack/0.23.1/none/opt/spack/linux-rhel8-zen3/gcc-10.5.0/openmpi-5.0.8-s6pxs72czj2webvkrak3qzjubbr67la7/bin/mpicc
 TEST_CU_CC = hipcc -Rpass-analysis=kernel-resource-usage --gpu-max-threads-per-block=256
-ROCM_PATH ?= /opt/rocm
-MPI_ROOT ?= ""
-NETCDF_C_ROOT ?= ""
-#GPU_ARCH ?= gfx90a
-GPU_ARCH ?= gfx942
+ROCM_PATH = /hpc6/prod/opt/compilers/spack/0.23.1/none/opt/spack/linux-rhel8-zen3/gcc-10.5.0/hip-6.3.2-4rcwna3jjrfauhkiiv2f7vba7biabwep/
+MPI_ROOT = /hpc6/prod/opt/compilers/spack/0.23.1/none/opt/spack/linux-rhel8-zen3/gcc-10.5.0/openmpi-5.0.8-s6pxs72czj2webvkrak3qzjubbr67la7/
+NETCDF_C_ROOT = /hpc6/prod/opt/compilers/spack/0.23.1/none/opt/spack/linux-rhel8-zen3/gcc-10.5.0/netcdf-c-4.9.2-3j7yrxry2oaqvazx7plznsepyt7hymrq/
+hiprand_ROOT= /hpc6/prod/opt/compilers/spack/0.23.1/none/opt/spack/linux-rhel8-zen3/gcc-10.5.0/hiprand-6.3.2-pzc3rceir3l4xad723tgjvmo2tgmfi5w/
+rocrand_ROOT=
+GPU_ARCH = gfx90a
 
 # For compilation on NCAR's Casper or Derecho supercomputers use the OTHER_INCLUDES below
 OTHER_INCLUDES = -I${MPI_ROOT}/include
+OTHER_INCLUDES+= -I${NETCDF_C_ROOT}/include
+OTHER_INCLUDES+= -I${hiprand_ROOT}/include/hiprand
+OTHER_INCLUDES+= -I/hpc6/prod/opt/compilers/spack/0.23.1/none/opt/spack/linux-rhel8-zen3/gcc-10.5.0/rocrand-6.3.2-yskmr5tezfnjy7dd7fa3v4ce2pfysido/include/
+OTHER_INCLUDES+= -I/hpc6/prod/opt/compilers/spack/0.23.1/none/opt/spack/linux-rhel8-zen3/gcc-10.5.0/hipcub-6.3.2-3p5kneknsw2vj27rmzgbninlknaydxrd/include/
+OTHER_INCLUDES+= -I/hpc6/prod/opt/compilers/spack/0.23.1/none/opt/spack/linux-rhel8-zen3/gcc-10.5.0/rocprim-6.3.2-6o7vynrkh6lkeohf7uh57zkq7dosdzh4/include/
 
 DEBUG_CFLAGS = -g 
 
 DEFINES = -DCUB_IGNORE_DEPRECATED_CPP_DIALECT -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT
 
-TEST_CFLAGS = -Wall -m64 $(shell ${ROCM_PATH}/bin/hipconfig --cpp_config) ${DEFINES} ${INCLUDES} ${OTHER_INCLUDES}
+TEST_CFLAGS = -Wall -m64 $(shell ${ROCM_PATH}/bin/hipconfig --cpp_config) ${DEFINES} ${INCLUDES} ${OTHER_INCLUDES} -D__HIP_PLATFORM_AMD__
 ARCH_CU_FLAGS = --offload-arch=${GPU_ARCH}
 TEST_CU_CFLAGS = ${ARCH_CU_FLAGS} -m64 -std=c++14 ${DEFINES} ${INCLUDES} ${OTHER_INCLUDES}
 
@@ -53,9 +59,8 @@ L_CPPFLAGS =
 TEST_LDFLAGS = -L.
 TEST_CU_LDFLAGS = -L.  -fgpu-rdc
 
-TEST_LIBS = -lm -L${MPI_ROOT}/lib -lmpi -lstdc++ -L${ROCM_PATH}/lib -lamdhip64 -lhiprand -L${NETCDF_C_ROOT}/lib -lnetcdf
+TEST_LIBS = -lm -L${MPI_ROOT}/lib -lmpi -lstdc++ -L${ROCM_PATH}/lib -lamdhip64 -L${hiprand_ROOT}/lib -lhiprand -L${NETCDF_C_ROOT}/lib -lnetcdf
 TEST_CU_LIBS = -lmpi -L${ROCM_PATH}/lib -lhiprtc
-
 
 ################################################################################
 # Sub-directories to INCLUDE 
@@ -92,6 +97,7 @@ TEST_HDRS = \
         ../FECUDA/fecuda.h \
         ../FECUDA/fecuda_Device_cu.h \
 	../IO/io.h \
+	../IO/point_probes.h \
 	../MEM_UTILS/mem_utils.h \
 	../FEMPI/fempi.h \
 	../PARAMETERS/parameters.h \
@@ -117,6 +123,8 @@ TEST_OBJS = ./FastEddy.o \
         ../FECUDA/fecuda_Device.o \
 	../IO/io.o \
 	../IO/ioVarsList.o \
+	../IO/point_probes.o \
+	../IO/point_probes_cuda.o \
 	../MEM_UTILS/mem_utils.o \
 	../FEMPI/fempi.o \
 	../PARAMETERS/parameters.o \
@@ -201,7 +209,8 @@ hipify:
         ../HYDRO_CORE/CUDA/cuda_largeScaleForcingsDevice.cu \
         ../HYDRO_CORE/CUDA/cuda_moistureDevice.cu \
         ../HYDRO_CORE/CUDA/cuda_filtersDevice.cu \
-	../HYDRO_CORE/CUDA/cuda_cellpertDevice.cu
+	../HYDRO_CORE/CUDA/cuda_cellpertDevice.cu\
+	../HYDRO_CORE/CUDA/cuda_towersDevice.cu
 	$(TEST_CU_CC) $(TEST_CU_CFLAGS) -fgpu-rdc -c $< -o $@
 ################################################################################
 # Generic Executable
@@ -211,7 +220,7 @@ FastEddy: COMP_FLAGS = ${TEST_CC} ${TEST_CFLAGS}
 
 TEST_DEPENDENCIES = ${TEST_OBJS} ${TEST_HDRS} FastEddy_devlink.o
 
-FastEddy_devlink.o:
+FastEddy_devlink.o: ${TEST_OBJS}
 	rm -rf ./FastEddy_devlink.o; \
 	$(TEST_CU_CC) ${ARCH_CU_FLAGS} ${TEST_OBJS} ${TEST_LDFLAGS} ${TEST_LIBS} -fgpu-rdc --hip-link --emit-static-lib -o FastEddy_devlink.o
 FastEddy: ${TEST_DEPENDENCIES}
