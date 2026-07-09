@@ -2,6 +2,7 @@
 Release Notes
 *************
 
+FastEddy-model Version 5.0 Release Notes (20260518)
 FastEddy-model Version 4.0.1 Release Notes (20251118)
 =====================================================
 
